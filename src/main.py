@@ -166,7 +166,7 @@ STRICT RULES:
   voiceover (str)."""
 
     client = genai.Client(api_key=api_key)
-    resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+    resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
     raw = resp.text.strip()
     raw = re.sub(r"^```json\s*|\s*```$", "", raw)
     return json.loads(raw)
