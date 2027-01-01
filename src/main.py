@@ -253,19 +253,7 @@ def format_ass_time(sec):
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
-async def generate_voice_and_subs(text, mp3_path, ass_path):
-    voice = "en-US-AndrewMultilingualNeural"
-    comm = edge_tts.Communicate(text, voice, rate="+6%", boundary="WordBoundary")
-    words = []
-    with open(mp3_path, "wb") as f:
-        async for chunk in comm.stream():
-            if chunk["type"] == "audio":
-                f.write(chunk["data"])
-            elif chunk["type"] == "WordBoundary":
-                start = chunk["offset"] / 10_000_000
-                dur = chunk["duration"] / 10_000_000
-                words.append((chunk["text"], start, start + dur))
-
+def _write_ass_from_words(words, ass_path):
     header = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -294,6 +282,41 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
                     styled.append(tw.upper())
             lines.append(f"Dialogue: 0,{format_ass_time(st)},{format_ass_time(end)},Default,,0,0,0,,{' '.join(styled)}\n")
     ass_path.write_text("".join(lines), encoding="utf-8")
+
+
+async def generate_voice_and_subs(text, mp3_path, ass_path):
+    for voice in ["en-US-ChristopherNeural", "en-US-GuyNeural", "en-US-AriaNeural"]:
+        try:
+            comm = edge_tts.Communicate(text, voice, rate="+6%", boundary="WordBoundary")
+            words = []
+            with open(mp3_path, "wb") as f:
+                async for chunk in comm.stream():
+                    if chunk["type"] == "audio":
+                        f.write(chunk["data"])
+                    elif chunk["type"] == "WordBoundary":
+                        start = chunk["offset"] / 10_000_000
+                        dur = chunk["duration"] / 10_000_000
+                        words.append((chunk["text"], start, start + dur))
+            if words and mp3_path.stat().st_size > 1000:
+                print(f"[tts] edge-tts succeeded with {voice}")
+                _write_ass_from_words(words, ass_path)
+                return
+        except Exception as e:
+            print(f"[tts] edge-tts {voice} failed: {e}")
+
+    print("[tts] Falling back to gTTS (reliable cloud fallback)")
+    from gtts import gTTS
+    gTTS(text=text, lang="en", tld="com").save(str(mp3_path))
+    dur = get_duration(mp3_path)
+    toks = text.split()
+    total_chars = max(sum(len(t) for t in toks), 1)
+    words = []
+    t = 0.0
+    for tok in toks:
+        w_dur = dur * (len(tok) / total_chars)
+        words.append((tok, t, t + w_dur))
+        t += w_dur
+    _write_ass_from_words(words, ass_path)
 
 
 def get_duration(path):
