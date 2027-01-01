@@ -1,0 +1,13 @@
+{
+  "topic": "Costco $1.50 Hot Dog Unit Economics",
+  "hook_style": "contrarian_number",
+  "title": "The Real Math Behind Costco's $1.50 Hot Dog #Shorts",
+  "description": "Costco has sold its hot dog and soda combo for $1.50 since 1985. Here is the real unit-economics math behind why they do it.\n\nFor educational and informational purposes only — not financial advice.\n#MarginMath #UnitEconomics #BusinessBreakdown #Economics #Shorts",
+  "tags": ["unit economics", "costco hot dog", "business breakdown", "profit margin", "margin math", "shorts"],
+  "search_queries": ["supermarket shopping", "hot dog food", "warehouse store", "cash register money"],
+  "chart_title": "Costco's $1.50 Combo Math (Est.)",
+  "chart_subtitle": "Why losing ~$0.50 can make millions",
+  "chart_labels": ["Combo\nPrice", "Est. Unit\nCost", "Food\nMargin", "Yearly\nMember Fee"],
+  "chart_values": [1.50, 2.00, -0.50, 65.00],
+  "voiceover": "Costco has sold this hot dog and soda combo for one dollar and fifty cents since 1985. Adjusted for inflation, it should cost over four dollars and fifty cents today. So why don't they raise the price? Because the hot dog isn't the product. Your membership card is. Even if Costco loses roughly fifty cents on a combo, it brings shoppers straight past the entrance and deep into the warehouse. With membership fees generating billions in high-margin recurring revenue, a sixty-five dollar membership easily covers a hundred hot dog combos. It's not charity — it's one of the smartest customer retention engines in retail. Follow Margin Math for the real numbers behind everyday businesses."
+}
