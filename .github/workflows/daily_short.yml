@@ -33,20 +33,30 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Install FFmpeg & fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
 
       - name: Install Python dependencies
         run: |
           pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Margin Math Pipeline
+      - name: Install Remotion dependencies
+        working-directory: remotion
+        run: |
+          npm install --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Run Margin Math v2 Pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
@@ -55,15 +65,14 @@ jobs:
         run: |
           python src/main.py
 
-      - name: Upload Preview Artifact (when dry run or file exists)
+      - name: Upload Preview Artifact
         if: always() && hashFiles('output/short.mp4') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: margin-math-short-preview
+          name: margin-math-short-v2-preview
           path: |
             output/short.mp4
             output/metadata.json
-            output/chart.png
           retention-days: 7
 
       - name: Commit Updated State & Analytics Log
